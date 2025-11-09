@@ -1,0 +1,166 @@
+# Configuration optimized for RTX 3090 (24GB VRAM)
+# Windows CUDA environment
+
+device:
+  cuda_device: 0
+  mixed_precision: true  # FP16 for memory efficiency
+  enable_tf32: true  # Use TensorFloat-32 for speedup
+  cudnn_benchmark: true  # Auto-tune for 3090
+  memory_fraction: 0.95  # Use 95% of available VRAM
+
+model:
+  # Direct2.5 settings
+  direct25:
+    checkpoint: "models/direct25_base.safetensors"
+    num_views: 3  # Reduced for speed (XY, XZ, YZ planes)
+    resolution: 192  # Balanced quality/speed for 3090
+    use_xformers: true  # Memory-efficient attention
+    enable_flash_attn: false  # Not supported on 3090
+    batch_size: 1  # Single batch for 24GB
+    
+  # ATT3D acceleration
+  att3d:
+    enabled: true
+    checkpoint: "models/att3d_amortized.pth"
+    categories:
+      - furniture
+      - vehicles
+      - characters
+      - objects
+    cache_size: 100  # LRU cache for recent generations
+    
+  # Text encoder
+  text_encoder:
+    model_name: "openai/clip-vit-large-patch14"
+    max_length: 77
+    use_fp16: true
+
+generation:
+  # Quality presets
+  presets:
+    fast:
+      sdf_resolution: 128
+      mesh_vertices: 10000
+      texture_resolution: 1024
+      iterations: 50
+      
+    balanced:
+      sdf_resolution: 160
+      mesh_vertices: 30000
+      texture_resolution: 2048
+      iterations: 100
+      
+    quality:
+      sdf_resolution: 192
+      mesh_vertices: 50000
+      texture_resolution: 4096
+      iterations: 150
+
+  # SDF fusion
+  fusion:
+    method: "differentiable_rasterization"
+    learning_rate: 0.01
+    iterations: 100
+    use_eikonal: true
+    narrow_band_width: 5
+    chunk_size: 64  # Process in chunks for memory
+    
+  # Marching cubes
+  marching_cubes:
+    algorithm: "gpu_accelerated"  # Custom CUDA kernels
+    adaptive_sampling: true
+    octree_depth: 6
+    chunk_size: 32
+    parallel_streams: 4
+    early_termination: true
+    
+  # Post-processing
+  post_processing:
+    smoothing:
+      method: "taubin"
+      iterations: 5
+      lambda_factor: 0.5
+      mu_factor: -0.53
+      
+    decimation:
+      target_faces: 30000
+      preserve_boundaries: true
+      preserve_topology: true
+      
+    refinement:
+      use_laplacian: true
+      eigenvectors: 24
+      texture_pca_dims: 16
+      iterations: 20
+      
+    uv_mapping:
+      method: "xatlas"
+      chart_padding: 2
+      max_charts: 50
+      texture_size: 2048
+
+optimization:
+  # Memory optimizations for 3090
+  gradient_checkpointing: true
+  cpu_offload: false  # Keep on GPU with 24GB
+  sequential_cpu_offload: false
+  
+  # Speed optimizations
+  compile_mode: "reduce-overhead"  # torch.compile mode
+  use_cuda_graphs: true
+  pin_memory: true
+  num_workers: 4  # DataLoader workers
+  
+  # Batching
+  enable_batching: false  # Single prompt at a time for quality
+  max_batch_size: 1
+  
+  # Caching
+  cache:
+    enabled: true
+    type: "memory"  # In-memory cache
+    max_size_gb: 4
+    ttl_seconds: 3600
+
+export:
+  output_dir: "outputs"
+  formats:
+    - fbx
+    - obj
+    - gltf
+    - usd
+  
+  fbx:
+    ascii_format: false  # Binary for smaller size
+    embed_textures: true
+    animation_support: false
+    
+  compression:
+    enabled: true
+    draco_compression: true  # For glTF
+    quantization_bits: 14
+
+monitoring:
+  enable_profiling: true
+  log_level: "INFO"
+  save_intermediate: false
+  benchmark_mode: false
+  
+  metrics:
+    - generation_time
+    - memory_usage
+    - gpu_utilization
+    - mesh_quality
+    
+paths:
+  models_dir: "models"
+  cache_dir: "cache"
+  temp_dir: "temp"
+  logs_dir: "logs"
+
+# Windows-specific settings
+windows:
+  use_windows_paths: true
+  cuda_visible_devices: "0"
+  force_cuda_11: true
+  enable_wsl: false  # Native Windows, not WSL

@@ -1,0 +1,56 @@
+# Core ML dependencies
+torch==2.1.0+cu118
+torchvision==0.16.0+cu118
+--extra-index-url https://download.pytorch.org/whl/cu118
+
+# Diffusion models
+diffusers==0.24.0
+transformers==4.36.0
+accelerate==0.25.0
+xformers==0.0.22  # For memory-efficient attention
+
+# 3D processing
+trimesh==4.0.5
+pymeshlab==2022.2.post3
+open3d==0.18.0
+scikit-image==0.22.0
+scipy==1.11.4
+xatlas==0.0.7
+
+# Image processing
+opencv-python==4.8.1.78
+Pillow==10.1.0
+kornia==0.7.0
+imageio==2.33.0
+imageio-ffmpeg==0.4.9
+
+# Optimization & performance
+numpy==1.24.3
+numba==0.58.1  # For JIT compilation
+cupy-cuda11x==12.3.0  # GPU-accelerated arrays
+pycuda==2022.2.2  # Direct CUDA access
+
+# Utilities
+tqdm==4.66.1
+pyyaml==6.0.1
+omegaconf==2.3.0
+einops==0.7.0
+matplotlib==3.8.2
+
+# Export formats
+plyfile==1.0.2
+pygltflib==1.16.1
+
+# Windows-specific optimizations
+pywin32==306  # Windows system integration
+psutil==5.9.6  # System monitoring
+
+# Optional: Model compression
+bitsandbytes==0.41.3  # 8-bit optimization
+peft==0.7.1  # LoRA support
+
+# Development tools
+pytest==7.4.3
+black==23.12.0
+pylint==3.0.3
+jupyterlab==4.0.9
